@@ -119,7 +119,8 @@ function render() {
 
   const late = list.filter((s) => state(s, now) === 'late'), due = list.filter((s) => state(s, now) === 'due');
   const b = $('banner');
-  if (!loaded) { b.className = ''; b.textContent = 'Wird geladen …'; }
+  if (!code) { b.className = ''; b.textContent = 'Bitte anmelden.'; }
+  else if (!loaded) { b.className = ''; b.textContent = 'Wird geladen …'; }
   else if (late.length) { b.className = 'bad'; b.textContent = 'Noch offen: ' + late.map((s) => s.name + ' (' + s.tm + ')').join(', ') + '. Wer kann gerade?'; }
   else if (due.length) { b.className = ''; b.textContent = 'Jetzt dran: ' + due.map((s) => s.name + ' (' + s.tm + ')').join(', '); }
   else if (list.every((s) => s.g)) { b.className = 'ok'; b.textContent = 'Alles erledigt für heute. Danke!'; }
@@ -333,7 +334,7 @@ $('loginForm').addEventListener('submit', async (e) => {
     try { localStorage.setItem(CODE_KEY, c); } catch (x) { /* ignore */ }
     $('code').value = ''; msg.textContent = '';
     showApp(true); render(); route(); refresh();
-  } catch (x) { fail(msg, x); }
+  } catch (x) { msg.className = 'note err'; msg.textContent = 'Anmelden hat nicht geklappt. Bist du online? Bitte nochmal versuchen.'; }
 });
 
 if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey) {
