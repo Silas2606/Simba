@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simba</title>
+<meta name="description" content="Augentropfen-Plan und Oma-Kalender für Simba">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#f2b134">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Simba">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div class="date" id="today">Heute</div>
+    <button class="me" id="meBtn" type="button" hidden>Abmelden</button>
+  </div>
+  <h1>Simba</h1>
+  <div id="banner">Wird geladen …</div>
+  <nav id="nav" hidden><a href="#tropfen" id="navT">Augentropfen</a><a href="#oma" id="navO">Bei Oma</a></nav>
+</div></header>
+
+<section id="login" hidden>
+  <h2>Anmelden</h2>
+  <p>Gib deinen Login-Code ein. Silas hat ihn dir geschickt, zum Beispiel <b>mama-3f9a</b>.</p>
+  <form id="loginForm">
+    <label for="code">Login-Code</label>
+    <input type="text" id="code" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <div class="row"><button class="btn" type="submit">Anmelden</button></div>
+    <p class="note" id="loginMsg"></p>
+  </form>
+</section>
+
+<main id="app" hidden><div class="wrap">
+<section id="v-tropfen">
+  <h2>Heute</h2>
+  <div class="slots" id="slots"></div>
+  <p class="note" id="status"></p>
+
+  <h2>Die letzten 7 Tage</h2>
+  <div class="scroll"><table id="hist"></table></div>
+  <p class="note">Rot heißt: zu dieser Zeit hat niemand etwas eingetragen.</p>
+
+  <h2>Wer hat diese Woche getropft</h2>
+  <div class="bars" id="bars"></div>
+
+  <details id="setup">
+    <summary>Einstellungen: Tropfen und Uhrzeiten</summary>
+    <label for="nA">Name der ersten Sorte</label>
+    <input type="text" id="nA">
+    <label for="tA">Uhrzeiten (mit Komma getrennt)</label>
+    <input type="text" id="tA" inputmode="text">
+    <label for="nB">Name der zweiten Sorte</label>
+    <input type="text" id="nB">
+    <label for="tB">Uhrzeiten (mit Komma getrennt)</label>
+    <input type="text" id="tB" inputmode="text">
+    <label for="grace">Wie viele Minuten nach der Uhrzeit gilt eine Gabe als vergessen?</label>
+    <input type="text" id="grace" inputmode="numeric">
+    <div class="row"><button class="btn" id="save" type="button">Speichern</button></div>
+    <p class="note" id="saveMsg"></p>
+  </details>
+</section>
+
+<section id="v-oma" hidden>
+  <div class="mhead"><button type="button" id="mPrev" aria-label="Voriger Monat">‹</button><h2 id="mTitle">Monat</h2><button type="button" id="mNext" aria-label="Nächster Monat">›</button></div>
+  <div class="cal" id="cal"></div>
+  <p class="note">Gelb heißt: Simba ist bei Oma. Tipp auf einen freien Tag, um dort einen Eintrag zu beginnen.</p>
+
+  <h2>Neuer Oma-Termin</h2>
+  <form id="omaForm">
+    <div class="two">
+      <div><label for="omaVon">Von</label><input type="date" id="omaVon" required></div>
+      <div><label for="omaBis">Bis</label><input type="date" id="omaBis" required></div>
+    </div>
+    <label for="omaNote">Notiz (zum Beispiel: Papa bringt ihn hin)</label>
+    <input type="text" id="omaNote" maxlength="120">
+    <div class="row"><button class="btn" type="submit">Eintragen</button></div>
+    <p class="note" id="omaMsg"></p>
+  </form>
+
+  <h2>Die nächsten Oma-Tage</h2>
+  <div class="trips" id="trips"></div>
+</section>
+</div></main>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"><div class="box">
+  <h3 id="shTitle"></h3>
+  <p class="note" id="shText"></p>
+  <div id="shBody"></div>
+</div></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
