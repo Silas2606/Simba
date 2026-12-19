@@ -1,6 +1,6 @@
 -- Simba: Augentropfen-Plan und Oma-Kalender
 -- Einmal im Supabase-Dashboard unter "SQL Editor" ausführen. Mehrfaches Ausführen ist unschädlich.
--- Läuft im selben Projekt wie die Karteikarten-App; alle Tabellen beginnen mit simba_.
+-- Läuft im Supabase-Projekt poimcgtiggtaopgmuzgr; alle Tabellen beginnen mit simba_.
 --
 -- Die App (öffentlicher Schlüssel, Rolle "anon") darf die Tabellen NICHT direkt lesen oder schreiben.
 -- Sie ruft nur die Funktionen simba_* auf, und jede prüft zuerst den Login-Code.
