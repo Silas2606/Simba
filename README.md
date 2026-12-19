@@ -29,7 +29,7 @@ Ist eine Gabe 30 Minuten nach ihrer Uhrzeit noch nicht eingetragen, bekommen all
 Einrichten (einmalig, nach `setup.sql`):
 
 1. **Datenbank:** Im **SQL Editor** den Inhalt von [`supabase/push.sql`](supabase/push.sql) einfügen und **Run** klicken. Das legt die Tabellen `simba_push_*` an und einen Zeitplan, der alle 10 Minuten nachschaut.
-2. **Edge Function:** Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**. Name genau `simba-push-reminder`, den Inhalt von [`supabase/functions/simba-push-reminder/index.ts`](supabase/functions/simba-push-reminder/index.ts) einfügen, **Deploy**. Danach in den Einstellungen der Function **Verify JWT** (bzw. *Enforce JWT verification*) **ausschalten**. Mit der Supabase-CLI geht es auch so: `supabase functions deploy simba-push-reminder --no-verify-jwt --project-ref ydsyvtpqgobligxjvpop`.
+2. **Edge Function:** Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**. Name genau `simba-push-reminder`, den Inhalt von [`supabase/functions/simba-push-reminder/index.ts`](supabase/functions/simba-push-reminder/index.ts) einfügen, **Deploy**. Danach in den Einstellungen der Function **Verify JWT** (bzw. *Enforce JWT verification*) **ausschalten**. Mit der Supabase-CLI geht es auch so: `supabase functions deploy simba-push-reminder --no-verify-jwt --project-ref poimcgtiggtaopgmuzgr`.
 3. **10 Minuten warten:** Beim ersten Lauf erzeugt die Function die Schlüssel für Push-Nachrichten selbst und speichert sie in `simba_push_config`. Geheimnisse musst du nirgends eintragen.
 4. **Am Handy:** App öffnen → unter *Erinnerungen* auf **Erinnerungen einschalten** tippen und Mitteilungen erlauben → **Test-Nachricht**. Jeder macht das auf seinem eigenen Handy.
 
