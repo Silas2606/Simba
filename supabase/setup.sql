@@ -149,10 +149,12 @@ begin
 end $$;
 
 -- Logins der Familie: jeder bekommt einen zufälligen Code (Name + 4 Zeichen).
--- Namen kannst du hier vor dem Ausführen ändern oder ergänzen.
+-- Das passiert nur beim allerersten Ausführen, solange die Tabelle noch leer ist.
+-- Danach Logins im Table Editor verwalten (siehe README), damit umbenannte Logins nicht neu entstehen.
 insert into public.simba_accounts (code, name)
 select lower(n) || '-' || substr(md5(random()::text), 1, 4), n
 from unnest(array['Mama', 'Papa', 'Mila', 'Silas']) as n
+where not exists (select 1 from public.simba_accounts)
 on conflict (name) do nothing;
 
 -- Zeigt die Codes an. Gib jedem seinen Code (z. B. per WhatsApp).
