@@ -9,7 +9,7 @@ Die Daten liegen in Supabase (dasselbe Projekt wie die Karteikarten-App, Tabelle
 
 ## Einrichten (einmalig)
 
-1. **Datenbank:** Im Supabase-Dashboard links **SQL Editor** öffnen, den Inhalt von [`supabase/setup.sql`](supabase/setup.sql) einfügen und **Run** klicken. Am Ende zeigt Supabase eine Tabelle mit den Login-Codes für Mama, Papa, Schwester und Silas (z. B. `mama-3f9a`). Mehrfaches Ausführen ist unschädlich und legt keine neuen Codes an.
+1. **Datenbank:** Im Supabase-Dashboard links **SQL Editor** öffnen, den Inhalt von [`supabase/setup.sql`](supabase/setup.sql) einfügen und **Run** klicken. Am Ende zeigt Supabase eine Tabelle mit den Login-Codes für Mama, Papa, Mila und Silas (z. B. `mama-3f9a`). Mehrfaches Ausführen ist unschädlich und legt keine neuen Codes an.
 2. **Online stellen:** Auf GitHub *Settings → Pages → Deploy from a branch → `main` / root*. Die App läuft dann unter `https://silas2606.github.io/Simba/`.
 3. **Codes verteilen:** Jedem seinen Code und den Link schicken.
 

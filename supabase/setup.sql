@@ -152,7 +152,7 @@ end $$;
 -- Namen kannst du hier vor dem Ausführen ändern oder ergänzen.
 insert into public.simba_accounts (code, name)
 select lower(n) || '-' || substr(md5(random()::text), 1, 4), n
-from unnest(array['Mama', 'Papa', 'Schwester', 'Silas']) as n
+from unnest(array['Mama', 'Papa', 'Mila', 'Silas']) as n
 on conflict (name) do nothing;
 
 -- Zeigt die Codes an. Gib jedem seinen Code (z. B. per WhatsApp).
