@@ -52,6 +52,11 @@ alter table public.simba_push_log           enable row level security;
 alter table public.simba_push_config        enable row level security;
 revoke all on public.simba_push_subscriptions, public.simba_push_log, public.simba_push_config
   from anon, authenticated;
+-- Neuere Supabase-Projekte geben service_role keine Tabellenrechte mehr automatisch.
+-- Die Edge Function braucht sie, um Plan, Gaben und Abos zu lesen und das Protokoll zu schreiben.
+grant select, insert, update, delete on public.simba_push_subscriptions, public.simba_push_log, public.simba_push_config
+  to service_role;
+grant select on public.simba_accounts, public.simba_plan, public.simba_gaben, public.simba_oma to service_role;
 
 -- ---------- RPCs für die App ----------
 
