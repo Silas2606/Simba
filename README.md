@@ -1,5 +1,7 @@
 # Simba
 
+**App öffnen: [silas2606.github.io/Simba](https://silas2606.github.io/Simba/)**
+
 Familien-App für unseren Hund Simba, gemacht fürs Handy:
 
 - **Augentropfen:** Eine Sorte 3× täglich, die andere 2× täglich. Wer tropft, tippt auf die Gabe und wird mit Name und Uhrzeit eingetragen. Fällige Gaben werden gelb, vergessene rot. Darunter eine Tabelle der letzten 7 Tage und wer wie oft getropft hat. Sorten-Namen und Uhrzeiten lassen sich unter *Einstellungen* ändern.
@@ -10,7 +12,7 @@ Die Daten liegen in Supabase (dasselbe Projekt wie die Karteikarten-App, Tabelle
 ## Einrichten (einmalig)
 
 1. **Datenbank:** Im Supabase-Dashboard links **SQL Editor** öffnen, den Inhalt von [`supabase/setup.sql`](supabase/setup.sql) einfügen und **Run** klicken. Am Ende zeigt Supabase eine Tabelle mit den Login-Codes für Mama, Papa, Mila und Silas (z. B. `mama-3f9a`). Mehrfaches Ausführen ist unschädlich: Logins werden nur beim ersten Mal angelegt, solange noch keine da sind.
-2. **Online stellen:** Auf GitHub *Settings → Pages → Deploy from a branch → `main` / root*. Die App läuft dann unter `https://silas2606.github.io/Simba/`.
+2. **Online stellen:** Auf GitHub *Settings → Pages → Deploy from a branch → `main` / root*. Die App läuft dann unter [silas2606.github.io/Simba](https://silas2606.github.io/Simba/).
 3. **Codes verteilen:** Jedem seinen Code und den Link schicken.
 
 ## Aufs Handy
