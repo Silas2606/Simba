@@ -4,7 +4,7 @@
 
 Familien-App für unseren Hund Simba, gemacht fürs Handy:
 
-- **Augentropfen:** Eine Sorte 3× täglich, die andere 2× täglich. Wer tropft, tippt auf die Gabe und wird mit Name und Uhrzeit eingetragen. Fällige Gaben werden gelb, vergessene rot. Darunter eine Tabelle der letzten 7 Tage und wer wie oft getropft hat. Sorten-Namen und Uhrzeiten lassen sich unter *Einstellungen* ändern.
+- **Augentropfen:** Sorte 1 dreimal täglich (8, 14, 20 Uhr), Sorte 2 zweimal täglich und immer eine Stunde später als Sorte 1 (9 und 21 Uhr). Wer tropft, tippt auf die Gabe und wird mit Name und Uhrzeit eingetragen. Fällige Gaben werden gelb, vergessene rot. Darunter eine Tabelle der letzten 7 Tage und wer wie oft getropft hat. Sorten-Namen und Uhrzeiten lassen sich unter *Einstellungen* ändern.
 - **Bei Oma:** Monatskalender, in den jeder einträgt, wann Simba bei Oma ist (von, bis, Notiz).
 
 Die Daten liegen in einem eigenen Supabase-Projekt (`poimcgtiggtaopgmuzgr`, Tabellen `simba_*`).

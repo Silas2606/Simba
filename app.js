@@ -10,7 +10,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const DEF = {
   drops: [
     { id: 'a', name: 'Sorte 1', times: ['08:00', '14:00', '20:00'] },
-    { id: 'b', name: 'Sorte 2', times: ['08:00', '20:00'] },
+    { id: 'b', name: 'Sorte 2', times: ['09:00', '21:00'] },
   ],
   grace: 60,
 };

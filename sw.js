@@ -1,6 +1,6 @@
 // Service Worker: zuerst das Netz fragen, offline die zuletzt geladene Version zeigen.
 // Datenbank-Aufrufe (Supabase) werden nie gecacht.
-const CACHE = 'simba-v3';
+const CACHE = 'simba-v4';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
