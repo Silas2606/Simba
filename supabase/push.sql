@@ -134,3 +134,39 @@ select cron.unschedule('simba-push-log-cleanup')
 where exists (select 1 from cron.job where jobname = 'simba-push-log-cleanup');
 select cron.schedule('simba-push-log-cleanup', '17 3 * * *',
   $$ delete from public.simba_push_log where created_at < now() - interval '30 days' $$);
+
+-- ---------- Fehlersuche ----------
+-- Beim Öffnen meldet die App kurz, wie es um die Erinnerungen auf dem Gerät steht
+-- (Erlaubnis, Abo vorhanden, installiert). So lässt sich nachvollziehen, wann ein Handy sein Abo verliert.
+create table if not exists public.simba_push_diag (
+  id          bigserial primary key,
+  at          timestamptz not null default now(),
+  name        text not null,
+  permission  text,
+  has_sub     boolean,
+  endpoint    text,              -- nur das Ende, zum Wiedererkennen
+  was_on      boolean,
+  standalone  boolean,
+  user_agent  text
+);
+alter table public.simba_push_diag enable row level security;
+revoke all on public.simba_push_diag from anon, authenticated;
+grant select, insert, delete on public.simba_push_diag to service_role;
+grant usage, select on sequence public.simba_push_diag_id_seq to service_role;
+
+create or replace function public.simba_push_diag(p_code text, p_info jsonb)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_name text := public.simba_who(p_code);
+begin
+  if v_name is null or jsonb_typeof(p_info) <> 'object' then return; end if;
+  insert into public.simba_push_diag (name, permission, has_sub, endpoint, was_on, standalone, user_agent)
+  values (v_name, left(p_info->>'permission', 20), (p_info->>'has_sub')::boolean, right(p_info->>'endpoint', 12),
+          (p_info->>'was_on')::boolean, (p_info->>'standalone')::boolean, left(p_info->>'ua', 300));
+end $$;
+revoke all on function public.simba_push_diag(text, jsonb) from public;
+grant execute on function public.simba_push_diag(text, jsonb) to anon;
+
+select cron.unschedule('simba-push-diag-cleanup')
+where exists (select 1 from cron.job where jobname = 'simba-push-diag-cleanup');
+select cron.schedule('simba-push-diag-cleanup', '27 3 * * *',
+  $$ delete from public.simba_push_diag where at < now() - interval '30 days' $$);

@@ -91,8 +91,14 @@ async function testen() {
 // Beim Öffnen: Abo erneut speichern. Hat der Browser es verworfen, die Erlaubnis aber noch,
 // wird still ein neues angelegt, damit niemand die Erinnerungen von Hand neu einschalten muss.
 async function sync() {
-  if (!getCode() || !supported() || Notification.permission !== 'granted') return;
+  if (!getCode() || !supported()) return;
   const sub = await currentSub();
+  // Zustand für die Fehlersuche melden (Tabelle simba_push_diag)
+  rpc('simba_push_diag', { p_code: getCode(), p_info: {
+    permission: Notification.permission, has_sub: !!sub, endpoint: sub ? sub.endpoint : null,
+    was_on: wasOn(), standalone: standalone(), ua: navigator.userAgent,
+  } }).catch(() => { /* optional */ });
+  if (Notification.permission !== 'granted') return;
   if (!sub && !wasOn()) return;   // nie eingeschaltet oder bewusst ausgeschaltet
   try { await abonnieren(); } catch (e) { /* offline */ }
   render();
