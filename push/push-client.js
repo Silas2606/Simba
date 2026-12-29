@@ -9,9 +9,12 @@
 {
 const CONFIG = window.SIMBA_CONFIG || {};
 const CODE_KEY = 'simba-code';
+const ON_KEY = 'simba-push-on';   // merkt sich, dass Erinnerungen auf diesem Gerät eingeschaltet wurden
 const BASE = String(CONFIG.supabaseUrl || '').replace(/\/+$/, '');
 
 const getCode = () => { try { return localStorage.getItem(CODE_KEY); } catch (e) { return null; } };
+const wasOn = () => { try { return localStorage.getItem(ON_KEY) === '1'; } catch (e) { return false; } };
+const setOn = (on) => { try { if (on) localStorage.setItem(ON_KEY, '1'); else localStorage.removeItem(ON_KEY); } catch (e) { /* ignore */ } };
 
 async function rpc(fn, args) {
   const headers = { 'Content-Type': 'application/json', apikey: CONFIG.supabaseKey };
@@ -29,7 +32,10 @@ function keyBytes(b64) {
 
 const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = () => /Android/i.test(navigator.userAgent);
 const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// Im Abo mitschicken, ob die App installiert ist (hilft bei der Fehlersuche in simba_push_subscriptions)
+const agent = () => navigator.userAgent + (standalone() ? ' [App]' : ' [Browser]');
 
 async function currentSub() {
   if (!supported()) return null;
@@ -38,10 +44,15 @@ async function currentSub() {
 }
 
 async function einschalten() {
-  const code = getCode();
-  if (!code) throw new Error('Bitte zuerst anmelden.');
+  if (!getCode()) throw new Error('Bitte zuerst anmelden.');
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') throw new Error('Ohne Erlaubnis für Mitteilungen geht es nicht.');
+  await abonnieren();
+}
+
+// Abo holen (oder erneuern) und speichern. Braucht die Erlaubnis, aber keinen Tipp des Nutzers.
+async function abonnieren() {
+  const code = getCode();
   const key = await rpc('simba_push_key', {});
   if (!key) throw new Error('Die Erinnerungen sind auf dem Server noch nicht eingerichtet. Bitte Silas fragen.');
   const reg = await navigator.serviceWorker.ready;
@@ -54,11 +65,13 @@ async function einschalten() {
     }
   }
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) });
-  const ok = await rpc('simba_push_subscribe', { p_code: code, p_sub: sub.toJSON(), p_agent: navigator.userAgent });
+  const ok = await rpc('simba_push_subscribe', { p_code: code, p_sub: sub.toJSON(), p_agent: agent() });
   if (!ok) throw new Error('Speichern hat nicht geklappt. Stimmt der Login-Code?');
+  setOn(true);
 }
 
 async function ausschalten() {
+  setOn(false);
   const sub = await currentSub();
   if (!sub) return;
   const code = getCode();
@@ -75,12 +88,14 @@ async function testen() {
   if (!r.sent) throw new Error('Für dich ist kein Gerät angemeldet. Bitte aus- und wieder einschalten.');
 }
 
-// Beim Öffnen: ein vorhandenes Abo erneut speichern (falls der Browser es erneuert hat)
+// Beim Öffnen: Abo erneut speichern. Hat der Browser es verworfen, die Erlaubnis aber noch,
+// wird still ein neues angelegt, damit niemand die Erinnerungen von Hand neu einschalten muss.
 async function sync() {
-  const code = getCode(), sub = await currentSub();
-  if (code && sub && Notification.permission === 'granted') {
-    try { await rpc('simba_push_subscribe', { p_code: code, p_sub: sub.toJSON(), p_agent: navigator.userAgent }); } catch (e) { /* offline */ }
-  }
+  if (!getCode() || !supported() || Notification.permission !== 'granted') return;
+  const sub = await currentSub();
+  if (!sub && !wasOn()) return;   // nie eingeschaltet oder bewusst ausgeschaltet
+  try { await abonnieren(); } catch (e) { /* offline */ }
+  render();
 }
 
 // ---------- Oberfläche ----------
@@ -112,17 +127,24 @@ async function render() {
     return;
   }
   if (!supported()) { text.textContent = 'Dieser Browser kann leider keine Push-Nachrichten empfangen.'; return; }
+  // Chrome nimmt Websites, die oft Mitteilungen schicken, aber selten geöffnet werden, nach ein paar
+  // Tagen die Erlaubnis wieder weg. Installierte Apps sind davon ausgenommen.
+  const tipp = isAndroid() && !standalone()
+    ? ' Tipp: Installiere Simba als App (Chrome-Menü ⋮ → „App installieren“) und öffne sie von dort. Sonst schaltet Chrome die Mitteilungen nach ein paar Tagen von selbst ab.'
+    : '';
   if (Notification.permission === 'denied') {
-    text.textContent = 'Mitteilungen sind für Simba blockiert. Du kannst sie in den Einstellungen des Handys (oder des Browsers) wieder erlauben.';
+    text.textContent = 'Mitteilungen sind für Simba blockiert. Du kannst sie in den Einstellungen des Handys (oder des Browsers) wieder erlauben.' + tipp;
     return;
   }
   const sub = await currentSub();
   if (sub && Notification.permission === 'granted') {
-    text.textContent = 'An auf diesem Gerät. Du bekommst eine Nachricht, wenn Tropfen 30 Minuten nach der Uhrzeit noch nicht eingetragen sind, und noch eine, wenn sie dann immer noch fehlen.';
+    text.textContent = 'An auf diesem Gerät. Du bekommst eine Nachricht, wenn Tropfen 30 Minuten nach der Uhrzeit noch nicht eingetragen sind, und noch eine, wenn sie dann immer noch fehlen.' + tipp;
     btns.append(btn('Test-Nachricht', 'ghost', async () => { await testen(); return 'Gesendet. Kommt sie an?'; }),
       btn('Ausschalten', 'ghost', async () => { await ausschalten(); return 'Ausgeschaltet.'; }));
   } else {
-    text.textContent = 'Lass dich aufs Handy erinnern, wenn Tropfen fällig sind und noch niemand sie eingetragen hat.';
+    text.textContent = (wasOn()
+      ? 'Die Erinnerungen wurden auf diesem Gerät abgeschaltet, vermutlich vom Browser. Bitte einmal neu einschalten.'
+      : 'Lass dich aufs Handy erinnern, wenn Tropfen fällig sind und noch niemand sie eingetragen hat.') + tipp;
     btns.append(btn('Erinnerungen einschalten', '', async () => { await einschalten(); return 'Eingeschaltet.'; }));
   }
 }
